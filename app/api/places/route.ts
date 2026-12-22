@@ -11,7 +11,7 @@ import {
 import { haversineMeters } from "@/lib/geo";
 import { Place } from "@/lib/types";
 
-const AMENITIES = "restaurant|bar|cafe|pub|fast_food|ice_cream|biergarten";
+const AMENITIES = "restaurant|bar|cafe|pub|fast_food|ice_cream|biergarten|food_court";
 
 const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
@@ -96,7 +96,7 @@ out center tags 800;
         const plat = el.lat ?? el.center?.lat;
         const plon = el.lon ?? el.center?.lon;
         if (!name || plat == null || plon == null) continue;
-        const key = name.toLowerCase();
+        const key = `${name.toLowerCase()}|${plat.toFixed(3)},${plon.toFixed(3)}`;
         const id = `${el.type}/${el.id}`;
         if (seen.has(key)) continue; // node+way duplicates of the same venue
         seen.add(key);

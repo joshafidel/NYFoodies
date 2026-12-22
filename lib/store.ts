@@ -7,6 +7,7 @@ import { DEFAULT_TEMPLATE, Deal, OfferedTime, Pitch, Settings, Stage } from "./t
 const DEALS_KEY = "nyfoodies.deals.v1";
 const SETTINGS_KEY = "nyfoodies.settings.v1";
 const PITCHES_KEY = "nyfoodies.pitches.v1";
+const PITCHES_CLEANUP_FLAG = "nyfoodies.pitches.cleanup.v2";
 
 function readJson<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -163,6 +164,26 @@ export function usePitches() {
       // seed new users with the full starter template set
       stored = STARTER_TEMPLATES.map((t) => ({ ...t, id: uid(), updatedAt: Date.now() }));
       writeJson(PITCHES_KEY, stored);
+    } else {
+      // one-time cleanup: drop pitches that still use the retired variables,
+      // then restore any missing starter templates (restaurant-only wording)
+      let migrated = "0";
+      try { migrated = localStorage.getItem(PITCHES_CLEANUP_FLAG) ?? "0"; } catch {}
+      if (migrated !== "1") {
+        const legacy = /\{(creator_name|creator_handle|audience_size|media_kit|deliverables|cuisine|neighborhood)\}/;
+        let next = stored.filter((p) => !legacy.test(p.body));
+        const have = new Set(next.map((p) => p.title.toLowerCase()));
+        for (const t of STARTER_TEMPLATES) {
+          if (!have.has(t.title.toLowerCase()))
+            next.push({ ...t, isDefault: false, id: uid(), updatedAt: Date.now() });
+        }
+        if (next.length > 0 && !next.some((p) => p.isDefault)) {
+          next = next.map((p, i) => (i === 0 ? { ...p, isDefault: true } : p));
+        }
+        stored = next;
+        writeJson(PITCHES_KEY, stored);
+        try { localStorage.setItem(PITCHES_CLEANUP_FLAG, "1"); } catch {}
+      }
     }
     setPitches(stored);
     setLoaded(true);
