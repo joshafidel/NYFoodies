@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
   const lat = parseFloat(req.nextUrl.searchParams.get("lat") ?? "");
   const lon = parseFloat(req.nextUrl.searchParams.get("lon") ?? "");
   const radius = Math.min(
-    8000,
+    16000,
     Math.max(100, parseInt(req.nextUrl.searchParams.get("radius") ?? "1500", 10))
   );
   if (Number.isNaN(lat) || Number.isNaN(lon)) {
@@ -71,7 +71,7 @@ export async function GET(req: NextRequest) {
   node["amenity"~"^(${AMENITIES.replace(/\|/g, "|")})$"]["name"](around:${radius},${lat},${lon});
   way["amenity"~"^(${AMENITIES})$"]["name"](around:${radius},${lat},${lon});
 );
-out center tags 400;
+out center tags 800;
 `;
 
   let lastError = "";

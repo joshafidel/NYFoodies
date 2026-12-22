@@ -215,16 +215,16 @@ export default function PipelinePage() {
         </div>
       )}
 
-      {loaded && deals.length === 0 ? (
-        <div className="card p-8 text-center text-sm text-muted">
-          Your pipeline is empty.{" "}
+      {loaded && deals.length === 0 && (
+        <div className="card p-3 text-center text-xs text-muted">
+          Your pipeline is empty —{" "}
           <Link href="/" className="text-accent underline">
-            Search for places
+            search for places
           </Link>{" "}
-          and add the ones you want to pitch — they&apos;ll show up here as cards you can
-          move from <b>To Contact</b> all the way to <b>Accepted</b>.
+          or use <b>+ Add</b> above, and they&apos;ll appear as cards on the board below.
         </div>
-      ) : (
+      )}
+      {(
         <div className="-mx-3 flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:px-4">
           {visibleStages.map((stage) => {
             const list = byStage.get(stage.id) ?? [];

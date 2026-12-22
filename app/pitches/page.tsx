@@ -55,7 +55,7 @@ export default function PitchesPage() {
           className="w-full flex-1 resize-none text-[15px] leading-relaxed"
           value={open.body}
           onChange={(e) => updatePitch(open.id, { body: e.target.value })}
-          placeholder={`Write your pitch…\n\nTip: use variables like {restaurant} and {creator_handle} — they're filled in automatically for each place.`}
+          placeholder={`Write your pitch…\n\nTip: {restaurant} is filled in automatically with each place's name.`}
         />
         <div className="flex flex-wrap gap-1">
           {PITCH_VARIABLES.map((v) => (
@@ -107,11 +107,9 @@ export default function PitchesPage() {
       </div>
       <p className="px-1 text-xs text-muted">
         Your outreach messages, ready for Instagram or email. When you prepare a DM you
-        pick which pitch to use (★ is just the pre-selected one). Variables like{" "}
-        <code className="rounded bg-accent-soft px-1">{"{restaurant}"}</code>,{" "}
-        <code className="rounded bg-accent-soft px-1">{"{cuisine}"}</code> and{" "}
-        <code className="rounded bg-accent-soft px-1">{"{creator_handle}"}</code> fill in
-        automatically — set yours up in <b>Profile</b>.
+        pick which pitch to use (★ is just the pre-selected one).{" "}
+        <code className="rounded bg-accent-soft px-1">{"{restaurant}"}</code> fills in
+        automatically with the place&apos;s name.
       </p>
 
       <button

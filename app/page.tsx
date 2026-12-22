@@ -629,7 +629,7 @@ export default function DiscoverPage() {
           <input
             type="range"
             min={400}
-            max={8000}
+            max={16000}
             step={400}
             value={radius}
             className="min-w-0 flex-1 accent-[var(--accent)]"

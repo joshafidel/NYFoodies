@@ -8,13 +8,6 @@ import { CreatorProfile, Deal, Pitch } from "./types";
  */
 export const PITCH_VARIABLES: { token: string; label: string }[] = [
   { token: "{restaurant}", label: "Restaurant name" },
-  { token: "{cuisine}", label: "Cuisine" },
-  { token: "{neighborhood}", label: "Neighborhood" },
-  { token: "{creator_name}", label: "Your name" },
-  { token: "{creator_handle}", label: "Your @handle" },
-  { token: "{audience_size}", label: "Audience size" },
-  { token: "{media_kit}", label: "Media-kit link" },
-  { token: "{deliverables}", label: "Proposed deliverables" },
 ];
 
 function neighborhoodFrom(deal: Partial<Deal>): string {
@@ -70,27 +63,27 @@ export const STARTER_TEMPLATES: Omit<Pitch, "id" | "updatedAt">[] = [
   {
     title: "Gifted meal request",
     isDefault: true,
-    body: `Hey {restaurant}! 👋 I'm {creator_name} ({creator_handle}) — I make NYC food content for {audience_size}. I'd love to feature your {cuisine} spot: I come in, shoot a few dishes, and post {deliverables}. Would you be open to hosting a visit? Media kit: {media_kit}`,
+    body: `Hey {restaurant}! 👋 I run a NYC food page and I'd love to feature you — I come in, shoot a few dishes, and post a reel + stories tagging you. Would you be open to hosting a visit?`,
   },
   {
     title: "Paid partnership",
-    body: `Hi {restaurant} team! I'm {creator_name} ({creator_handle}), a NYC food creator with {audience_size}. I'm booking paid partnerships this month — for {restaurant} I'd suggest {deliverables}, with usage rights included. Rates and past results are in my media kit: {media_kit}. Open to a quick chat?`,
+    body: `Hi {restaurant} team! I run a NYC food page and I'm booking paid partnerships this month — for {restaurant} I'd suggest a reel + stories, with usage rights included. Open to a quick chat?`,
   },
   {
     title: "New restaurant opening",
-    body: `Congrats on the opening, {restaurant}! 🎉 I'm {creator_name} ({creator_handle}) and I cover new spots in {neighborhood} for {audience_size}. Opening-week content performs great — I'd love to come by and shoot {deliverables} to help spread the word. Interested?`,
+    body: `Congrats on the opening, {restaurant}! 🎉 I cover new NYC spots and opening-week content performs great — I'd love to come by and shoot a reel + stories to help spread the word. Interested?`,
   },
   {
     title: "Event invitation",
-    body: `Hey {restaurant}! I'm {creator_name} ({creator_handle}). I'm hosting a foodie event and I think your {cuisine} spot would be a perfect fit — either as the venue or a featured partner. Can I share the details? My page: {media_kit}`,
+    body: `Hey {restaurant}! I'm hosting a foodie event and I think your spot would be a perfect fit — either as the venue or a featured partner. Can I share the details?`,
   },
   {
     title: "Follow-up",
-    body: `Hey {restaurant}! Just floating this back up 😊 I reached out about featuring you on {creator_handle} — I'd still love to make it happen. Any interest? Happy to work around whatever's easiest for you.`,
+    body: `Hey {restaurant}! Just floating this back up 😊 I reached out about featuring you — I'd still love to make it happen. Any interest? Happy to work around whatever's easiest for you.`,
   },
   {
     title: "Email outreach",
-    body: `Hi {restaurant} team,\n\nMy name is {creator_name} and I create NYC food content as {creator_handle} for {audience_size}. I'd love to feature {restaurant} — my standard collab is {deliverables}, and I'm flexible on timing.\n\nMedia kit: {media_kit}\n\nWould you be open to it? Happy to answer any questions.\n\nBest,\n{creator_name}`,
+    body: `Hi {restaurant} team,\n\nI create NYC food content and I'd love to feature {restaurant} — my standard collab is a reel + stories tagging you, and I'm flexible on timing.\n\nWould you be open to it? Happy to answer any questions.\n\nBest`,
   },
   {
     title: "Declining an offer",
