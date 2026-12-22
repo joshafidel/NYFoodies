@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NYFoodies",
-    short_name: "NYFoodies",
+    name: "Foodfluencer",
+    short_name: "Foodfluencer",
     description:
       "Find restaurants & bars, DM them on Instagram, and track collab deals through your pipeline.",
     start_url: "/",

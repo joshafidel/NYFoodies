@@ -80,7 +80,7 @@ out center tags 400;
       const res = await fetch(endpoint, {
         method: "POST",
         body: new URLSearchParams({ data: query }),
-        headers: { "User-Agent": "NYFoodies/1.0 (personal food-collab outreach app)" },
+        headers: { "User-Agent": "Foodfluencer/1.0 (personal food-collab outreach app)" },
       });
       if (!res.ok) {
         lastError = `Overpass returned ${res.status}`;

@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
         zoom: "18",
       });
       const res = await fetch(`https://nominatim.openstreetmap.org/reverse?${params}`, {
-        headers: { "User-Agent": "NYFoodies/1.0 (personal food-collab outreach app)" },
+        headers: { "User-Agent": "Foodfluencer/1.0 (personal food-collab outreach app)" },
       });
       if (!res.ok) {
         return NextResponse.json({ address: null }, { status: 502 });
@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
     const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
       headers: {
         // Nominatim usage policy requires an identifying User-Agent
-        "User-Agent": "NYFoodies/1.0 (personal food-collab outreach app)",
+        "User-Agent": "Foodfluencer/1.0 (personal food-collab outreach app)",
       },
       next: { revalidate: 86400 },
     });

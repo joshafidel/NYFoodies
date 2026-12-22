@@ -66,7 +66,7 @@ export async function GET(req: NextRequest) {
       signal: controller.signal,
       redirect: "follow",
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; NYFoodies/1.0; personal outreach app)",
+        "User-Agent": "Mozilla/5.0 (compatible; Foodfluencer/1.0; personal outreach app)",
         Accept: "text/html",
       },
     });

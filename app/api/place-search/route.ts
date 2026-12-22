@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
     }
     const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
       headers: {
-        "User-Agent": "NYFoodies/1.0 (personal food-collab outreach app)",
+        "User-Agent": "Foodfluencer/1.0 (personal food-collab outreach app)",
       },
     });
     if (!res.ok) {
