@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
  */
 
 const BLOCKED_HOSTS =
-  /^(localhost|127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|0\.|\[?::1)/i;
+  /^(localhost|127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.|0\.|metadata\.|\[?::1|\[?fd|\[?fe80)/i;
 
 const IGNORED_IG_PATHS = new Set([
   "p", "reel", "reels", "explore", "stories", "accounts", "share", "tv", "direct",
@@ -71,6 +71,15 @@ export async function GET(req: NextRequest) {
       },
     });
     clearTimeout(timer);
+    // redirects were followed — re-check the URL we actually landed on
+    try {
+      const finalUrl = new URL(res.url || parsed.toString());
+      if (!/^https?:$/.test(finalUrl.protocol) || BLOCKED_HOSTS.test(finalUrl.hostname)) {
+        return NextResponse.json({ error: "blocked url" }, { status: 400 });
+      }
+    } catch {
+      return NextResponse.json({ instagramHandle: null, imageUrl: null });
+    }
     if (!res.ok || !(res.headers.get("content-type") ?? "").includes("html")) {
       return NextResponse.json({ instagramHandle: null, imageUrl: null });
     }

@@ -37,14 +37,6 @@ const FIELDS: {
   type?: string;
 }[] = [
   { key: "creatorName", label: "Your name", placeholder: "Josh" },
-  { key: "creatorHandle", label: "Your Instagram handle", placeholder: "@NYCTopRestaurants" },
-  { key: "audienceSize", label: "Audience size", placeholder: "25k followers" },
-  { key: "mediaKitUrl", label: "Media-kit link", placeholder: "https://…" },
-  {
-    key: "deliverables",
-    label: "Default deliverables",
-    placeholder: "a reel + 3 stories tagging you",
-  },
 ];
 
 export default function ProfilePage() {
@@ -109,8 +101,8 @@ export default function ProfilePage() {
       <section className="card space-y-2.5 p-4">
         <h2 className="text-sm font-extrabold">About you</h2>
         <p className="text-xs text-muted">
-          These fill the variables in your pitches — {"{creator_name}"},{" "}
-          {"{creator_handle}"}, {"{audience_size}"}, {"{media_kit}"}, {"{deliverables}"}.
+          Pitches fill in {"{restaurant}"} automatically — your handle and audience are
+          already visible on your Instagram profile, so nothing else is needed here.
         </p>
         {FIELDS.map((f) => (
           <label key={f.key} className="block text-xs font-bold text-muted">

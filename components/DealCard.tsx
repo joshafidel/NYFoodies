@@ -5,7 +5,8 @@ import { PRICE_RANGE_BY_LEVEL, labelForTag } from "@/lib/cuisines";
 import { priceLabel } from "@/lib/geo";
 import { DAY_NAMES, parseOpeningHours, todayHours } from "@/lib/hours";
 import type { ReplyAnalysis } from "@/lib/llm";
-import { useDeals, useSettings } from "@/lib/store";
+import { defaultPitch, useDeals, usePitches, useSettings } from "@/lib/store";
+import { renderPitch } from "@/lib/pitches";
 import {
   CONTACT_STATUS_LABELS,
   DEFAULT_FOLLOW_UP_DAYS,
@@ -37,6 +38,7 @@ function toDateInput(ms: number): string {
 export function DealCard({ deal, store, onDragStart, onDragEnd }: Props) {
   const { updateDeal, removeDeal, addOfferedTime, removeOfferedTime } = store;
   const { settings } = useSettings();
+  const { pitches } = usePitches();
   const [open, setOpen] = useState(false);
   const [hoursOpen, setHoursOpen] = useState(false);
   const [timeWhen, setTimeWhen] = useState("");
@@ -62,11 +64,17 @@ export function DealCard({ deal, store, onDragStart, onDragEnd }: Props) {
   /** Straight to their page — and arm the "did you send it?" prompt. */
   function openInstagram() {
     if (!deal.instagramHandle) return;
+    // copy the default pitch with {restaurant} filled in, ready to paste
+    const pitch = defaultPitch(pitches);
+    const message = pitch ? renderPitch(pitch.body, deal, settings.profile) : "";
+    if (message) {
+      try { void navigator.clipboard.writeText(message); } catch {}
+    }
     window.open(`https://instagram.com/${deal.instagramHandle}`, "_blank");
     if (status === "not_contacted") {
       updateDeal(deal.id, {
         contactStatus: "waiting_instagram",
-        pendingOutreach: { message: "", openedAt: Date.now() },
+        pendingOutreach: { message, openedAt: Date.now() },
       });
     }
   }
@@ -144,7 +152,10 @@ export function DealCard({ deal, store, onDragStart, onDragEnd }: Props) {
   return (
     <div
       draggable
-      onDragStart={onDragStart}
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", deal.id); // Firefox needs data to start a drag
+        onDragStart();
+      }}
       onDragEnd={onDragEnd}
       className="card relative cursor-grab space-y-2 overflow-hidden p-3 text-sm active:cursor-grabbing"
     >
@@ -152,7 +163,10 @@ export function DealCard({ deal, store, onDragStart, onDragEnd }: Props) {
       <button
         className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-black/35 text-xs font-bold text-white"
         title="Remove from pipeline"
-        onClick={() => removeDeal(deal.id)}
+        onClick={() => {
+          if (confirm(`Remove ${deal.name} from your pipeline? This can't be undone.`))
+            removeDeal(deal.id);
+        }}
       >
         ✕
       </button>
@@ -254,6 +268,11 @@ export function DealCard({ deal, store, onDragStart, onDragEnd }: Props) {
       {status === "waiting_instagram" ? (
         <div className="space-y-1.5 rounded-xl border-2 border-dashed border-accent/40 p-2">
           <div className="text-xs font-bold">Did you send the DM?</div>
+          {deal.pendingOutreach?.message ? (
+            <div className="text-[11px] text-muted">
+              Your pitch is on the clipboard with the restaurant name filled in — just paste it.
+            </div>
+          ) : null}
           <div className="flex gap-1.5">
             <button className="btn btn-primary flex-1 justify-center text-xs" onClick={confirmSent}>
               ✓ I sent it

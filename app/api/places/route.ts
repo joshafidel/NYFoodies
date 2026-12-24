@@ -57,9 +57,10 @@ function priceFromTags(tags: Record<string, string>): number | undefined {
 export async function GET(req: NextRequest) {
   const lat = parseFloat(req.nextUrl.searchParams.get("lat") ?? "");
   const lon = parseFloat(req.nextUrl.searchParams.get("lon") ?? "");
+  const parsedRadius = parseInt(req.nextUrl.searchParams.get("radius") ?? "1500", 10);
   const radius = Math.min(
     16000,
-    Math.max(100, parseInt(req.nextUrl.searchParams.get("radius") ?? "1500", 10))
+    Math.max(100, Number.isFinite(parsedRadius) ? parsedRadius : 1500)
   );
   if (Number.isNaN(lat) || Number.isNaN(lon)) {
     return NextResponse.json({ error: "lat and lon are required" }, { status: 400 });
@@ -71,7 +72,7 @@ export async function GET(req: NextRequest) {
   node["amenity"~"^(${AMENITIES.replace(/\|/g, "|")})$"]["name"](around:${radius},${lat},${lon});
   way["amenity"~"^(${AMENITIES})$"]["name"](around:${radius},${lat},${lon});
 );
-out center tags 800;
+out center tags 1500;
 `;
 
   let lastError = "";
@@ -87,7 +88,7 @@ out center tags 800;
         continue;
       }
       const json = (await res.json()) as { elements: OverpassElement[] };
-      const seen = new Set<string>();
+      const seen = new Map<string, { lat: number; lon: number }[]>();
       const places: Place[] = [];
 
       for (const el of json.elements ?? []) {
@@ -96,10 +97,15 @@ out center tags 800;
         const plat = el.lat ?? el.center?.lat;
         const plon = el.lon ?? el.center?.lon;
         if (!name || plat == null || plon == null) continue;
-        const key = `${name.toLowerCase()}|${plat.toFixed(3)},${plon.toFixed(3)}`;
+        const nameKey = name.toLowerCase();
         const id = `${el.type}/${el.id}`;
-        if (seen.has(key)) continue; // node+way duplicates of the same venue
-        seen.add(key);
+        // node+way duplicates of the same venue sit within ~130m; distinct
+        // same-name locations (chains) are further apart and both survive
+        const nearby = seen.get(nameKey) ?? [];
+        if (nearby.some((c) => Math.abs(c.lat - plat) < 0.0012 && Math.abs(c.lon - plon) < 0.0015))
+          continue;
+        nearby.push({ lat: plat, lon: plon });
+        seen.set(nameKey, nearby);
 
         const realPrice = priceFromTags(tags);
         const est = realPrice == null ? estimatePrice(tags, name) : null;

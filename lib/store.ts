@@ -160,7 +160,9 @@ export function usePitches() {
 
   useEffect(() => {
     let stored = readJson<Pitch[]>(PITCHES_KEY, []);
-    if (stored.length === 0) {
+    let firstRun = true;
+    try { firstRun = localStorage.getItem(PITCHES_KEY) === null; } catch {}
+    if (firstRun) {
       // seed new users with the full starter template set
       stored = STARTER_TEMPLATES.map((t) => ({ ...t, id: uid(), updatedAt: Date.now() }));
       writeJson(PITCHES_KEY, stored);
@@ -170,7 +172,7 @@ export function usePitches() {
       let migrated = "0";
       try { migrated = localStorage.getItem(PITCHES_CLEANUP_FLAG) ?? "0"; } catch {}
       if (migrated !== "1") {
-        const legacy = /\{(creator_name|creator_handle|audience_size|media_kit|deliverables|cuisine|neighborhood)\}/;
+        const legacy = /\{(creator_name|creator_handle|audience_size|media_kit|deliverables)\}/;
         let next = stored.filter((p) => !legacy.test(p.body));
         const have = new Set(next.map((p) => p.title.toLowerCase()));
         for (const t of STARTER_TEMPLATES) {

@@ -3,7 +3,9 @@ import { IG_COOKIE, igConfigured, redirectUri } from "@/lib/instagram";
 
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
-  if (!code || !igConfigured()) {
+  const state = req.nextUrl.searchParams.get("state");
+  const expectedState = req.cookies.get("ig_oauth_state")?.value;
+  if (!code || !igConfigured() || !state || !expectedState || state !== expectedState) {
     return NextResponse.redirect(new URL("/settings?ig_error=auth_failed", req.url));
   }
 
@@ -31,11 +33,12 @@ export async function GET(req: NextRequest) {
       `https://graph.instagram.com/access_token?grant_type=ig_exchange_token&client_secret=${process.env
         .INSTAGRAM_APP_SECRET!}&access_token=${tokenJson.access_token}`
     );
-    const llJson = await llRes.json();
+    const llJson = llRes.ok ? await llRes.json() : {};
     const token: string = llJson.access_token ?? tokenJson.access_token;
-    const maxAge: number = llJson.expires_in ?? 3600;
+    const maxAge: number = llJson.access_token ? (llJson.expires_in ?? 3600) : 3600;
 
     const res = NextResponse.redirect(new URL("/settings?ig_connected=1", req.url));
+    res.cookies.delete("ig_oauth_state");
     res.cookies.set(IG_COOKIE, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
